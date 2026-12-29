@@ -7,10 +7,15 @@ RUN pip install --no-cache-dir tensorflow-cpu tf2onnx onnx
 COPY model/TerraLeaf_Model2_FINAL.keras ./TerraLeaf_Model2_FINAL.keras
 
 RUN python -c "\
-import numpy as np, tensorflow as tf, tf2onnx; \
+import subprocess, tensorflow as tf; \
 m = tf.keras.models.load_model('TerraLeaf_Model2_FINAL.keras'); \
-m.export('saved_model'); \
-import subprocess; \
+inp = tf.keras.Input(shape=(224, 224, 3), name='image_input'); \
+x = m.layers[2](inp, training=False); \
+x = m.layers[3](x); \
+x = m.layers[4](x, training=False); \
+out = m.layers[5](x); \
+inf_model = tf.keras.Model(inp, out); \
+inf_model.export('saved_model'); \
 subprocess.check_call(['python', '-m', 'tf2onnx.convert', '--saved-model', 'saved_model', '--output', 'TerraLeaf_Model2_FINAL.onnx', '--opset', '15'])"
 
 # --- Stage 2: Lightweight Production Runtime ---
