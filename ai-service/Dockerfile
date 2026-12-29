@@ -2,14 +2,15 @@
 FROM python:3.11-slim AS builder
 
 WORKDIR /build
-RUN pip install --no-cache-dir tensorflow-cpu tf2onnx onnx "numpy<2.0.0"
+RUN pip install --no-cache-dir tensorflow-cpu tf2onnx onnx
 
 COPY model/TerraLeaf_Model2_FINAL.keras ./TerraLeaf_Model2_FINAL.keras
 
 RUN python -c "\
-import tensorflow as tf, subprocess; \
+import numpy as np, tensorflow as tf, tf2onnx; \
 m = tf.keras.models.load_model('TerraLeaf_Model2_FINAL.keras'); \
 m.export('saved_model'); \
+import subprocess; \
 subprocess.check_call(['python', '-m', 'tf2onnx.convert', '--saved-model', 'saved_model', '--output', 'TerraLeaf_Model2_FINAL.onnx', '--opset', '15'])"
 
 # --- Stage 2: Lightweight Production Runtime ---

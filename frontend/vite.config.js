@@ -1,4 +1,4 @@
-// Updated: 2026-10-25
+// Updated: 2026-12-29
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -7,19 +7,22 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      // Local dev proxy for Model 1 (Disease)
       '/api/v1/disease/predict': {
-        target: 'http://16.192.162.67',
+        target: 'https://terraleaf-disease-api.onrender.com',
+        changeOrigin: true,
+        secure: true,
+      },
+      '/api/pest/predict': {
+        target: 'https://wheat-pest-api.onrender.com',
+        changeOrigin: true,
+        secure: true,
+      },
+      '/api': {
+        target: 'http://localhost:5000',
         changeOrigin: true,
         secure: false,
-      },
-      // Local dev proxy for Model 2 (Pest)
-      '/api/pest/predict': {
-        target: 'http://13.50.81.200',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api\/pest\/predict/, '/api/pest/predict')
       }
     }
   },
-  base: './', // Ensures assets are loaded with relative paths
+  base: './',
 })

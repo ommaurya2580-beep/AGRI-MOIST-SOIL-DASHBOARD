@@ -2,15 +2,15 @@
   "rewrites": [
     {
       "source": "/api/v1/disease/predict",
-      "destination": "http://16.192.162.67/api/v1/disease/predict"
+      "destination": "https://terraleaf-disease-api.onrender.com/api/v1/disease/predict"
     },
     {
       "source": "/api/pest/predict",
-      "destination": "http://13.50.81.200/api/pest/predict"
+      "destination": "https://wheat-pest-api.onrender.com/api/pest/predict"
     },
     {
       "source": "/api/(.*)",
-      "destination": "http://13.50.151.133/api/$1"
+      "destination": "https://agripulse-backend-c4qi.onrender.com/api/$1"
     },
     {
       "source": "/(.*)",
