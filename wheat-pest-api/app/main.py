@@ -17,11 +17,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.get("/")
+def root():
+    return {"service": "Wheat Pest Detection API (YOLO11s)", "status": "active"}
+
 @app.get("/health")
 def health_check():
     return {"status": "healthy"}
 
 @app.post("/predict")
+@app.post("/api/pest/predict")
 async def predict_pest(file: UploadFile = File(...)):
     if file.content_type not in ["image/jpeg", "image/png", "image/jpg"]:
         raise HTTPException(status_code=400, detail="Invalid image format. Use JPEG or PNG.")

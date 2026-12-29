@@ -54,7 +54,7 @@ async def health_check():
     return {
         "status": "healthy" if is_loaded else "degraded",
         "model_loaded": is_loaded,
-        "model_name": "TerraLeaf_Model1_FINAL.keras",
+        "model_name": "TerraLeaf_Model2_FINAL.keras",
         "classes": model_manager.classes if is_loaded else []
     }
 

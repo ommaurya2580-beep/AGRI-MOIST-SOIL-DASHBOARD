@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: agripulse-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: "5000"
+      - key: MONGO_URI
+        sync: false
+      - key: MODEL1_URL
+        sync: false
+      - key: MODEL2_URL
+        sync: false
+      - key: TINYFISH_ENABLED
+        value: "true"
+      - key: TINYFISH_API_KEY
+        sync: false
+      - key: TINYFISH_TIMEOUT_MS
+        value: "20000"
+
+  - type: web
+    name: terraleaf-disease-api
+    runtime: docker
+    rootDir: ai-service
+    plan: free
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: MODEL_PATH
+        value: "model/TerraLeaf_Model2_FINAL.onnx"
+      - key: CLASSES_JSON_PATH
+        value: "model/TerraLeaf_Model2_classes.json"
+      - key: ALLOWED_ORIGINS
+        value: "*"
+
+  - type: web
+    name: wheat-pest-api
+    runtime: docker
+    rootDir: wheat-pest-api
+    plan: free
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: MODEL_PATH
+        value: "/app/models/best.onnx"

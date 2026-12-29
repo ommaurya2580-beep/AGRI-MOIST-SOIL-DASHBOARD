@@ -1,22 +1,37 @@
-# Updated: 2026-10-25
+# Multi-Stage Dockerfile: Converts .keras -> .onnx during build, runs ONLY ONNX Runtime (~150MB RAM)
+FROM python:3.11-slim AS builder
+
+WORKDIR /build
+RUN pip install --no-cache-dir tensorflow-cpu tf2onnx onnx "numpy<2.0.0"
+
+COPY model/TerraLeaf_Model2_FINAL.keras ./TerraLeaf_Model2_FINAL.keras
+
+RUN python -c "\
+import tensorflow as tf, subprocess; \
+m = tf.keras.models.load_model('TerraLeaf_Model2_FINAL.keras'); \
+m.export('saved_model'); \
+subprocess.check_call(['python', '-m', 'tf2onnx.convert', '--saved-model', 'saved_model', '--output', 'TerraLeaf_Model2_FINAL.onnx', '--opset', '15'])"
+
+# --- Stage 2: Lightweight Production Runtime ---
 FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install dependencies first (for caching)
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application files
 COPY app/ ./app/
-COPY model/ ./model/
-COPY .env.example .env
+COPY model/TerraLeaf_Model2_classes.json ./model/TerraLeaf_Model2_classes.json
+COPY model/TerraLeaf_Model2_FINAL_info.json ./model/TerraLeaf_Model2_FINAL_info.json
+COPY --from=builder /build/TerraLeaf_Model2_FINAL.onnx ./model/TerraLeaf_Model2_FINAL.onnx
 
-# Unzip the model package
-RUN python -c "import zipfile, os; zipfile.ZipFile('model/TerraLeaf_Model1_FINAL_PACKAGE.zip', 'r').extractall('model/')"
+ENV PORT=8000
+ENV HOST=0.0.0.0
+ENV MODEL_PATH=model/TerraLeaf_Model2_FINAL.onnx
+ENV CLASSES_JSON_PATH=model/TerraLeaf_Model2_classes.json
+ENV ALLOWED_ORIGINS=*
+ENV OMP_NUM_THREADS=1
 
-# Expose port
 EXPOSE 8000
 
-# Start the FastAPI app
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]

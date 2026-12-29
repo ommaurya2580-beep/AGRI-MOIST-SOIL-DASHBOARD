@@ -1,8 +1,8 @@
-# Updated: 2026-10-25
-fastapi==0.110.0
-uvicorn==0.27.1
-tensorflow-cpu
-Pillow==10.2.0
-numpy
+# Lightweight ONNX Runtime dependencies for Render 512MB Free Tier
+fastapi==0.115.0
+uvicorn==0.30.6
+onnxruntime>=1.19.0
+Pillow==10.4.0
+numpy>=1.26.4,<2.0.0
 python-multipart==0.0.9
-pydantic-settings
+pydantic-settings>=2.2.0

@@ -1,7 +1,7 @@
-# Updated: 2026-10-25
-fastapi==0.110.1
-uvicorn==0.29.0
+# Lightweight ONNX Runtime dependencies for Render 512MB Free Tier
+fastapi==0.115.0
+uvicorn==0.30.6
 python-multipart==0.0.9
-ultralytics==8.2.0
-opencv-python-headless==4.9.0.80
-numpy==1.26.4
+onnxruntime>=1.19.0
+opencv-python-headless>=4.9.0.80
+numpy>=1.26.4,<2.0.0

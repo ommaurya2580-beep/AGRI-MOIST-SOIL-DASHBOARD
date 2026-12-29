@@ -1,0 +1,74 @@
+{
+    "model_name": "TerraLeaf_Model2",
+    "final_model_file": "TerraLeaf_Model2_FINAL.keras",
+    "architecture": "EfficientNetB0",
+    "input_size": [
+        224,
+        224,
+        3
+    ],
+    "classes": [
+        "BrownRust",
+        "Healthy",
+        "Mildew",
+        "Septoria",
+        "YellowRust"
+    ],
+    "dataset": {
+        "total_verified_images": 5028,
+        "train": 3517,
+        "validation": 751,
+        "test": 760
+    },
+    "training": {
+        "phase1_best_validation_accuracy": 0.8229,
+        "phase2_best_validation_accuracy": 0.88016,
+        "phase2_unfrozen_layers": 50,
+        "batch_normalization_frozen": true
+    },
+    "final_test": {
+        "test_images": 760,
+        "test_loss": 0.3222,
+        "test_accuracy": 0.8974,
+        "test_accuracy_percent": 89.74,
+        "macro_f1": 0.8884,
+        "weighted_f1": 0.8971
+    },
+    "confusion_matrix": [
+        [
+            186,
+            6,
+            0,
+            0,
+            1
+        ],
+        [
+            2,
+            154,
+            0,
+            0,
+            0
+        ],
+        [
+            10,
+            11,
+            113,
+            5,
+            0
+        ],
+        [
+            4,
+            2,
+            0,
+            62,
+            0
+        ],
+        [
+            6,
+            11,
+            7,
+            13,
+            167
+        ]
+    ]
+}

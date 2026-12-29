@@ -1,27 +1,37 @@
-# Updated: 2026-10-25
+# Lightweight ONNX Runtime Model Loader (No TensorFlow in production!)
 import os
 import json
 import logging
-import tensorflow as tf
+import onnxruntime as ort
 from app.config import settings, FALLBACK_CLASSES
 
 logger = logging.getLogger(__name__)
 
+
 class ModelManager:
     def __init__(self):
         self.model = None
+        self.input_name = None
         self.classes = []
 
     def load_model(self):
-        logger.info(f"Loading model from {settings.model_path}...")
+        logger.info(f"Loading ONNX model from {settings.model_path}...")
         if not os.path.exists(settings.model_path):
             raise FileNotFoundError(f"Model file not found at {settings.model_path}")
-        
+
         try:
-            self.model = tf.keras.models.load_model(settings.model_path)
-            logger.info("Model loaded successfully.")
+            sess_options = ort.SessionOptions()
+            sess_options.intra_op_num_threads = 1
+            sess_options.inter_op_num_threads = 1
+            self.model = ort.InferenceSession(
+                settings.model_path,
+                sess_options=sess_options,
+                providers=["CPUExecutionProvider"],
+            )
+            self.input_name = self.model.get_inputs()[0].name
+            logger.info(f"ONNX model loaded successfully (input: {self.input_name}).")
         except Exception as e:
-            logger.error(f"Failed to load model: {e}")
+            logger.error(f"Failed to load ONNX model: {e}")
             raise
 
     def load_classes(self):
@@ -33,11 +43,11 @@ class ModelManager:
                     if isinstance(data, list):
                         self.classes = data
                     elif isinstance(data, dict):
-                        # Handle {"0": "Class"} format
-                        if all(k.isdigit() for k in data.keys()):
+                        if "classes" in data and isinstance(data["classes"], list):
+                            self.classes = data["classes"]
+                        elif all(k.isdigit() for k in data.keys()):
                             sorted_keys = sorted(data.keys(), key=int)
                             self.classes = [data[k] for k in sorted_keys]
-                        # Handle {"Class": 0} format
                         else:
                             sorted_items = sorted(data.items(), key=lambda item: item[1])
                             self.classes = [item[0] for item in sorted_items]
@@ -48,9 +58,10 @@ class ModelManager:
         else:
             logger.warning("Classes JSON not found. Using fallback class order.")
             self.classes = FALLBACK_CLASSES
-            
+
     def initialize(self):
         self.load_classes()
         self.load_model()
+
 
 model_manager = ModelManager()

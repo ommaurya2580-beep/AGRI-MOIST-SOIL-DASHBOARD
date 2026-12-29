@@ -1,0 +1,10 @@
+{
+    "classes": [
+        "BrownRust",
+        "Healthy",
+        "Mildew",
+        "Septoria",
+        "YellowRust"
+    ],
+    "num_classes": 5
+}

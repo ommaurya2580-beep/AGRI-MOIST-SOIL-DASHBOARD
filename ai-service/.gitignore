@@ -7,5 +7,6 @@ venv/
 env/
 .venv/
 
-# Do not commit the large model binary
+# Do not commit old model1 binary, allow verified Model 2
 model/*.keras
+!model/TerraLeaf_Model2_FINAL.keras

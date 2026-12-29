@@ -1,21 +1,13 @@
-<!-- Updated: 2026-10-25 -->
-# TerraLeaf AI - Model 1 (Inference Service)
+---
+title: AgriPulse Wheat Disease API
+emoji: 🌾
+colorFrom: green
+colorTo: emerald
+sdk: docker
+app_port: 7860
+pinned: false
+---
 
-FastAPI microservice for Wheat Leaf Disease Classification using TensorFlow/Keras.
+# AgriPulse Wheat Disease Classifier (Model 1 - TerraLeaf Model 2)
 
-## Setup
-1. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-2. Place the trained model files in the `model/` directory:
-   - `TerraLeaf_Model1_FINAL.keras`
-   - `TerraLeaf_Model1_classes.json`
-
-3. Copy `.env.example` to `.env`.
-
-4. Run the service:
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-   ```
+FastAPI + TensorFlow/Keras EfficientNet-B0 microservice trained on 5,028 verified wheat leaf images (89.74% test accuracy).
