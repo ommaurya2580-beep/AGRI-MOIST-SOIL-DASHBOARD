@@ -10,15 +10,18 @@ from app.predictor import process_image_and_predict
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+startup_error = None
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    global startup_error
     logger.info("Starting TerraLeaf AI Service...")
     try:
         model_manager.initialize()
+        startup_error = None
     except Exception as e:
+        startup_error = str(e)
         logger.error(f"Failed to initialize model during startup: {e}")
-        # We don't crash here so that /health can report 'degraded' status 
-        # and developers can inspect the environment without a restart loop.
     yield
     logger.info("Shutting down TerraLeaf AI Service...")
 
@@ -55,7 +58,8 @@ async def health_check():
         "status": "healthy" if is_loaded else "degraded",
         "model_loaded": is_loaded,
         "model_name": "TerraLeaf_Model2_FINAL.keras",
-        "classes": model_manager.classes if is_loaded else []
+        "classes": model_manager.classes if is_loaded else [],
+        "error": startup_error
     }
 
 @app.post("/api/v1/disease/predict")
